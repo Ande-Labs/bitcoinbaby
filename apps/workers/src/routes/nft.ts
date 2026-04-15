@@ -78,6 +78,30 @@ function createSeededRandom(txid: string): () => number {
 
 export const nftRouter = new Hono<{ Bindings: Env }>();
 
+// NFT runtime configuration validation middleware
+nftRouter.use("*", async (c, next) => {
+  // Check if NFT_APP_ID is placeholder (undeployed contract)
+  const nftAppId = c.env.NFT_APP_ID;
+
+  if (nftAppId === "0000000000000000000000000000000000000000000000000000000000000000") {
+    nftLogger.warn("NFT minting attempt with placeholder NFT_APP_ID", {
+      path: c.req.path,
+      method: c.req.method,
+    });
+
+    return c.json(
+      {
+        success: false,
+        error: "NFT minting not available: contract not deployed",
+        timestamp: Date.now(),
+      },
+      503,
+    );
+  }
+
+  await next();
+});
+
 // Create marketplace logger
 const marketplaceLogger = nftLogger.child({ component: "marketplace" });
 

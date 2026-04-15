@@ -11,3 +11,4 @@ export { adminRouter, historyRouter } from "./admin";
 export { gameRouter } from "./game";
 export { claimRouter } from "./claim";
 export { engagementRouter } from "./engagement";
+export { aiTaskRouter } from "./ai-tasks";

@@ -51,6 +51,11 @@ interface UseWalletProviderActions {
   disconnect: () => Promise<void>;
 
   /**
+   * Retry connection after error/timeout
+   */
+  retryConnection: () => void;
+
+  /**
    * Sign a message
    */
   signMessage: (message: string) => Promise<SignedMessage>;
@@ -122,6 +127,7 @@ export function useWalletProvider(): UseWalletProviderReturn {
   const storeSetWallet = useWalletStore((s) => s.setWallet);
   const storeDisconnect = useWalletStore((s) => s.disconnect);
   const storeSetSigningFunctions = useWalletStore((s) => s.setSigningFunctions);
+  const storeRetryConnection = useWalletStore((s) => s.retryConnection);
 
   // Detect available providers on mount
   useEffect(() => {
@@ -323,6 +329,12 @@ export function useWalletProvider(): UseWalletProviderReturn {
     [provider, isConnected],
   );
 
+  // Retry connection after error/timeout
+  const retryConnection = useCallback(() => {
+    console.log("[useWalletProvider] Retrying connection...");
+    storeRetryConnection();
+  }, [storeRetryConnection]);
+
   return useMemo(
     () => ({
       // State
@@ -337,6 +349,7 @@ export function useWalletProvider(): UseWalletProviderReturn {
       connect,
       connectBest,
       disconnect,
+      retryConnection,
       signMessage,
       signPsbt,
       signAndBroadcast,
@@ -355,6 +368,7 @@ export function useWalletProvider(): UseWalletProviderReturn {
       connect,
       connectBest,
       disconnect,
+      retryConnection,
       signMessage,
       signPsbt,
       signAndBroadcast,

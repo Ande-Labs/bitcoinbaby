@@ -32,7 +32,11 @@ import {
   gameRouter,
   claimRouter,
   engagementRouter,
+  aiTaskRouter,
 } from "./routes";
+
+// Import config validator
+import { validateConfig } from "./config/validator";
 
 // Re-export Durable Objects
 export { VirtualBalanceDO } from "./durable-objects/virtual-balance";
@@ -167,6 +171,180 @@ app.get("/health", async (c) => {
   );
 });
 
+/**
+ * Detailed health check with configuration validation
+ *
+ * Checks:
+ * - Configuration validation (secrets, contracts, addresses)
+ * - Charms prover API reachability
+ * - KV namespace accessibility
+ * - Redis connectivity (if configured)
+ */
+app.get("/health/detailed", async (c) => {
+  const startTime = Date.now();
+  const detailedChecks: Record<string, {
+    status: "ok" | "error" | "warning" | "unknown";
+    message?: string;
+    error?: unknown;
+  }> = {};
+
+  // ===========================================================================
+  // CONFIGURATION VALIDATION
+  // ===========================================================================
+  try {
+    const validation = validateConfig(c.env as unknown as Record<string, unknown>);
+
+    if (validation.errors.length > 0) {
+      detailedChecks.config = {
+        status: "error",
+        message: `Configuration errors: ${validation.errors.join("; ")}`,
+      };
+    } else if (validation.warnings.length > 0) {
+      detailedChecks.config = {
+        status: "warning",
+        message: `Configuration warnings: ${validation.warnings.join("; ")}`,
+      };
+    } else {
+      detailedChecks.config = { status: "ok", message: "Configuration valid" };
+    }
+  } catch (error) {
+    detailedChecks.config = {
+      status: "error",
+      message: "Configuration validation failed",
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  // ===========================================================================
+  // CHARMS PROVER HEALTH CHECK
+  // ===========================================================================
+  try {
+    const proverUrl = c.env.PROVER_URL || "https://v11.charms.dev";
+
+    // Prover API uses POST at /spells/prove, so we check reachability
+    // by sending an empty POST and verifying we get a JSON error response
+    // (not a connection error). A 400 with a JSON body means the API is up.
+    const proverEndpoint = `${proverUrl.replace(/\/$/, "")}/spells/prove`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const response = await fetch(proverEndpoint, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+
+      clearTimeout(timeoutId);
+
+      // The prover returns errors for invalid requests, which is fine —
+      // it means the API is alive and processing requests.
+      if (response.ok || response.status === 400 || response.status === 422) {
+        detailedChecks.prover = {
+          status: "ok",
+          message: `Prover reachable at ${proverUrl}`,
+        };
+      } else {
+        detailedChecks.prover = {
+          status: "warning",
+          message: `Prover returned unexpected status ${response.status}`,
+        };
+      }
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+      throw fetchError;
+    }
+  } catch (error) {
+    detailedChecks.prover = {
+      status: "error",
+      message: `Prover unreachable: ${error instanceof Error ? error.message : String(error)}`,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  // ===========================================================================
+  // KV NAMESPACE CHECK
+  // ===========================================================================
+  try {
+    if (c.env.CACHE) {
+      // Test read and write
+      const testKey = `health-check-${crypto.randomUUID()}`;
+      await c.env.CACHE.put(testKey, "test-value", { expirationTtl: 60 });
+      const value = await c.env.CACHE.get(testKey);
+
+      if (value === "test-value") {
+        detailedChecks.kv = { status: "ok", message: "KV read/write successful" };
+        // Clean up
+        await c.env.CACHE.delete(testKey);
+      } else {
+        detailedChecks.kv = {
+          status: "error",
+          message: "KV write/read mismatch"
+        };
+      }
+    } else {
+      detailedChecks.kv = { status: "unknown", message: "KV not configured" };
+    }
+  } catch (error) {
+    detailedChecks.kv = {
+      status: "error",
+      message: `KV operation failed: ${error instanceof Error ? error.message : String(error)}`,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  // ===========================================================================
+  // REDIS CONNECTIVITY CHECK
+  // ===========================================================================
+  try {
+    const redis = getRedis(c.env);
+    if (redis) {
+      const pingResult = await redis.ping();
+      if (pingResult === "PONG") {
+        detailedChecks.redis = { status: "ok", message: "Redis ping successful" };
+      } else {
+        detailedChecks.redis = {
+          status: "error",
+          message: `Redis unexpected response: ${pingResult}`
+        };
+      }
+    } else {
+      detailedChecks.redis = { status: "unknown", message: "Redis not configured" };
+    }
+  } catch (error) {
+    detailedChecks.redis = {
+      status: "error",
+      message: `Redis connection failed: ${error instanceof Error ? error.message : String(error)}`,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  // ===========================================================================
+  // OVERALL STATUS DETERMINATION
+  // ===========================================================================
+  const criticalChecks = ["config", "prover", "kv"];
+  const hasCriticalErrors = criticalChecks.some(
+    (check) => detailedChecks[check]?.status === "error"
+  );
+
+  const status = hasCriticalErrors ? "unhealthy" : "healthy";
+  const httpStatus = hasCriticalErrors ? 503 : 200;
+
+  return c.json(
+    {
+      status,
+      environment: c.env.ENVIRONMENT,
+      version: "2.0.0",
+      uptime: Date.now() / 1000,
+      responseTimeMs: Date.now() - startTime,
+      checks: detailedChecks,
+      timestamp: Date.now(),
+    },
+    httpStatus,
+  );
+});
+
 // Metrics endpoint (JSON summary)
 import { metrics } from "./lib/metrics";
 
@@ -211,6 +389,9 @@ app.route("/api/claim", claimRouter);
 
 // Engagement tracking (daily login, baby care, play time)
 app.route("/api/engagement", engagementRouter);
+
+// AI task assignment and verification (PoUW)
+app.route("/api/ai", aiTaskRouter);
 
 // =============================================================================
 // SCHEDULED TASKS (Cron)

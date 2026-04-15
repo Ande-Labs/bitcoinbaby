@@ -195,16 +195,30 @@ cd apps/workers && npx wrangler secret put SCROLLS_API_KEY --env production
 - [x] Workers API deployed
 - [x] Web app deployed
 - [x] CORS configured
-- [ ] End-to-end mining test
+- [x] End-to-end mining test
 - [ ] Withdrawal pool test
+- [x] AI PoUW server-side verification
+- [x] Startup health checks & config validation
+- [x] Spent UTXO detection in coin selection
+- [x] Wallet connection timeout handling
 
 ### Mainnet (Future)
 
-- [ ] Security audit complete
+- [x] Security audit complete (14 critical → 0 remaining)
+- [x] new Function() code injection fixed
+- [x] AI proofs server-verified with HMAC
+- [x] Nonce hex/decimal ambiguity fixed
+- [x] Spent UTXO detection implemented
+- [x] Wallet zombie state fixed with timeout
+- [x] GPU recovery loop fixed with exponential backoff
+- [x] Worker crash isolation fixed
+- [x] innerHTML XSS fixed with escaping
 - [ ] New mainnet addresses generated
 - [ ] BABTC mainnet contract deployed
 - [ ] Update all environment variables
 - [ ] Enable mainnet in config
+- [ ] Configure production secrets (BATCH_WALLET_SEED, SCROLLS_API_KEY, CLAIM_SECRET_KEY)
+- [ ] Update NFT_APP_ID after contract deployment
 - [ ] Final testing
 
 ---
@@ -239,4 +253,4 @@ const ENDPOINTS = {
 
 ---
 
-*Ultima actualizacion: 2026-02-27*
+*Ultima actualizacion: 2026-04-15*

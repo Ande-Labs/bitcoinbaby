@@ -15,6 +15,33 @@ import { createLogger } from "@bitcoinbaby/shared";
 
 const log = createLogger("TxBuilder");
 
+/**
+ * Filter out spent UTXOs that cannot be used in transactions.
+ * Mempool API may return UTXOs with status.spent = true if they're
+ * already used as inputs in an unconfirmed transaction.
+ */
+function filterSpendableUTXOs(utxos: UTXO[]): UTXO[] {
+  const spendable = utxos.filter((utxo) => {
+    if (utxo.status?.spent) {
+      log.debug("Filtering out spent UTXO", {
+        txid: utxo.txid,
+        vout: utxo.vout,
+        spentTxid: utxo.status.spentTxid || "unknown",
+      });
+      return false;
+    }
+    return true;
+  });
+  if (spendable.length < utxos.length) {
+    log.info("Filtered spent UTXOs", {
+      total: utxos.length,
+      spendable: spendable.length,
+      filtered: utxos.length - spendable.length,
+    });
+  }
+  return spendable;
+}
+
 // Spell type union - supports v1, v2, and v10 formats
 type Spell = SpellConfig | SpellV2 | SpellV10;
 import type {
@@ -924,6 +951,8 @@ export class TransactionBuilder {
     network: BitcoinNetwork,
     xOnlyPubKey?: Uint8Array,
   ): TxUTXO[] {
+    // Filter out spent UTXOs before conversion
+    const spendableUtxos = filterSpendableUTXOs(utxos);
     const networkConfig = NETWORKS[network];
     const script = bitcoin.address.toOutputScript(address, networkConfig);
 
@@ -936,7 +965,7 @@ export class TransactionBuilder {
       );
     }
 
-    return utxos.map((utxo) => ({
+    return spendableUtxos.map((utxo) => ({
       txid: utxo.txid,
       vout: utxo.vout,
       value: utxo.value,

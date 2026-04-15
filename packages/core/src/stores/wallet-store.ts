@@ -92,6 +92,9 @@ interface WalletStore {
   // Cleanup registration - returns unregister function to prevent memory leaks
   registerCleanup: (cleanup: CleanupFn) => UnregisterFn;
 
+  // Retry connection after error/timeout
+  retryConnection: () => void;
+
   // State machine helpers
   canTransition: (event: WalletEvent) => boolean;
   getStateMachineState: () => WalletState;
@@ -104,6 +107,26 @@ interface WalletStore {
 export const useWalletStore = create<WalletStore>((set, get) => {
   // Get state machine (creates singleton if needed)
   const sm = getWalletStateMachine();
+
+  // Subscribe to state machine transitions to handle timeout events
+  // This runs once when the store is created
+  sm.subscribe((state) => {
+    console.debug(`[WalletStore] State machine transitioned to: ${state}`);
+
+    // Handle timeout transitions specifically
+    if (state === "error") {
+      const currentState = get().connectionState;
+      // If we were connecting and now in error state, it might be a timeout
+      if (currentState === "connecting") {
+        console.warn("[WalletStore] Connection timeout detected");
+        set({
+          error: "Connection timed out after 30 seconds",
+          isLoading: false,
+          connectionState: "error",
+        });
+      }
+    }
+  });
 
   return {
     // Initial state
@@ -275,6 +298,30 @@ export const useWalletStore = create<WalletStore>((set, get) => {
           return { cleanupCallbacks: newCallbacks };
         });
       };
+    },
+
+    // Retry connection after error/timeout
+    retryConnection: () => {
+      // Clear previous error
+      set({ error: null });
+
+      // Transition state machine to connecting state
+      if (sm.can("RETRY")) {
+        sm.transition("RETRY");
+        set({
+          isLoading: true,
+          connectionState: "connecting",
+        });
+      } else {
+        console.warn("[WalletStore] Cannot retry from current state");
+        // Force reset to idle if in invalid state
+        sm.reset();
+        set({
+          isLoading: true,
+          error: null,
+          connectionState: "connecting",
+        });
+      }
     },
 
     // State machine helpers

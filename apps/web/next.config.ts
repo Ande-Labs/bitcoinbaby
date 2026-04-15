@@ -44,11 +44,29 @@ const nextConfig: NextConfig = {
   ],
 
   // Enable WebAssembly support (required for bitcoinjs-lib / tiny-secp256k1)
-  webpack: (config) => {
+  // Exclude native onnxruntime-node binaries (AI runs in browser via WASM/WebGPU)
+  webpack: (config, { isServer }) => {
     config.experiments = {
       ...config.experiments,
       asyncWebAssembly: true,
     };
+
+    // Prevent onnxruntime-node native binaries from being bundled
+    // AI inference runs in browser via Transformers.js WASM/WebGPU
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "onnxruntime-node": false,
+    };
+
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+        crypto: false,
+      };
+    }
+
     return config;
   },
 

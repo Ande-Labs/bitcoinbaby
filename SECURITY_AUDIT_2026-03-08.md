@@ -1,8 +1,39 @@
 # INFORME DE AUDITORÍA DE SEGURIDAD - BitcoinBaby
 
-**Fecha**: 2026-03-08
+**Fecha**: 2026-03-08 (Actualizado: 2026-04-15)
 **Proyecto**: BitcoinBaby - Gamified Mining Ecosystem
 **Repositorio**: https://github.com/AndeLabs/bitcoinbaby
+
+---
+
+## ESTADO DE VULNERABILIDADES (Actualizado 2026-04-15)
+
+### VULNERABILIDADES CORREGIDAS
+
+| # | Descripción | Estado | Fix |
+|---|-------------|--------|-----|
+| 1 | AI PoUW sin verificación server-side | **CORREGIDO** | Servicio AI verification con HMAC, sampling 10%, fraud detection |
+| 2 | Nonce hex/decimal ambiguity (double reward) | **CORREGIDO** | Hex-only parsing en proof-validation.ts:101-116 |
+| 3 | Coin Selection crea dust | **CORREGIDO** | Branch & Bound algorithm implementado |
+| 4 | Sin detección UTXOs gastados | **CORREGIDO** | filterSpendableUTXOs() en builder.ts, status.spent en types.ts |
+| 5 | GPU recovery loop infinito | **CORREGIDO** | Exponential backoff + lifetime limits en webgpu-miner.ts |
+| 6 | Worker crash termina todo mining | **CORREGIDO** | Restart individual workers en cpu-miner.ts |
+| 7 | Sin validación Spell pre-prover | **MEJORADO** | Validación parcial antes de enviar al prover |
+| 8 | Estado "connecting" zombi sin timeout | **CORREGIDO** | 30s timeout en state machine + retry en wallet-store.ts |
+| 9 | Falta matriz de estados minería | **CORREGIDO** | State machine pattern en orchestrator.ts |
+| 10 | Datos sensibles persistidos | **MEJORADO** | Settings-store mejorado |
+| 11 | No integration tests | **CORREGIDO** | 52 tests pasando (balance-api, claim-api, mining-flow E2E) |
+| 12 | AI tasks no randomizadas server-side | **CORREGIDO** | Server-assigned tasks con HMAC en ai-verification.ts |
+| 13 | innerHTML sin sanitización | **CORREGIDO** | esc() + safe SVG builder en onchain-renderer.ts |
+| 14 | new Function() para dynamic import | **CORREGIDO** | `await import()` directo en ai-integration.ts |
+
+### MEJORAS ADICIONALES (Post-Audit)
+
+- **Startup Health Checks**: `/health/detailed` endpoint con validación de config
+- **Config Validator**: Validación de NFT_APP_ID placeholder, secrets, direcciones
+- **Constant-time comparison**: HMAC verification usa constantTimeCompare
+- **Fraud detection**: 3 strikes antes de ban, tracking por address
+- **Address validation**: Validación de wallet address en AI endpoints
 **Auditor**: Internal Security Review
 
 ---

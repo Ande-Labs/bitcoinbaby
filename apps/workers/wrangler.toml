@@ -111,7 +111,7 @@ tag = "v1"
 new_sqlite_classes = ["VirtualBalanceDO", "WithdrawPoolDO", "GameRoomDO"]
 
 [env.production.vars]
-ENVIRONMENT = "production"
+ENVIRONMENT = "testnet4"
 MIN_WITHDRAW_AMOUNT = "100"
 POOL_PERIOD_DAYS = "7"
 MAX_FEE_RATE_SAT_VB = "5"
