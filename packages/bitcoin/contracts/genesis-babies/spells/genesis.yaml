@@ -1,0 +1,36 @@
+# Genesis Babies NFT Genesis Spell
+# Compatible with Charms CLI 11.x
+#
+# Creates the first NFT in the collection (genesis mint).
+# The contract checks: app.tag == NFT && public_inputs are empty.
+#
+# Usage:
+#   export NFT_WALLET_ADDRESS="tb1p..."
+#   export NFT_FUNDING_UTXO="txid:vout"
+#   cat spells/genesis.yaml | envsubst | charms spell prove ...
+#
+
+version: 11
+apps:
+  $01: n/${NFT_APP_ID}/${NFT_APP_VK}
+ins:
+  - utxo_id: ${NFT_FUNDING_UTXO}
+outs:
+  # NFT to owner (546 sats dust with charm)
+  - address: ${NFT_WALLET_ADDRESS}
+    charms:
+      $01:
+        tokenId: 1
+        dna: "0000000000000000000000000000000000000000000000000000000000000001"
+        bloodline: "royal"
+        baseType: "human"
+        rarityTier: "legendary"
+        level: 1
+        xp: 0
+        totalXp: 0
+        workCount: 0
+        evolutionCount: 0
+    sats: 546
+
+private_inputs:
+  $01: ~  # Empty private inputs for NFT genesis
