@@ -86,7 +86,7 @@ PLATFORM_FEE_PERCENT = "20"
 # Update NFT_APP_ID after first successful mint
 NFT_APP_ID = "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659"
 # VK is SHA256 of the compiled WASM binary (genesis-babies contract)
-NFT_APP_VK = "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e"
+NFT_APP_VK = "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61"
 
 # Production environment
 [env.production]
@@ -138,7 +138,7 @@ PLATFORM_FEE_PERCENT = "20"
 # Update NFT_APP_ID after first successful mint
 NFT_APP_ID = "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659"
 # VK is SHA256 of the compiled WASM binary (genesis-babies contract)
-NFT_APP_VK = "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e"
+NFT_APP_VK = "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61"
 
 # Production KV namespace (shared with development - same dedup across all envs)
 [[env.production.kv_namespaces]]

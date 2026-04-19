@@ -22,7 +22,7 @@ const MEMPOOL_API = "https://mempool.space/testnet4/api";
 const MIN_BALANCE = 10_000;
 const POLL_INTERVAL = 30_000; // 30 seconds
 const NFT_APP_VK =
-  "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e";
+  "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61";
 const WASM_PATH =
   "./packages/bitcoin/contracts/genesis-babies/target/wasm32-wasip1/release/genesis-babies.wasm";
 const PROVER_URL =

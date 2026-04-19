@@ -31,7 +31,7 @@ bitcoin.initEccLib(ecc);
 
 // NFT App VK - SHA256 of the compiled genesis-babies WASM binary
 const NFT_APP_VK =
-  "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e";
+  "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61";
 
 // WASM binary path
 const WASM_PATH =
