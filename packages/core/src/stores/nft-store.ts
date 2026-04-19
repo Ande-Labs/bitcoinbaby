@@ -132,13 +132,6 @@ export const useNFTStore = create<NFTStore>()(
           nfts.length > 0 ? Math.max(...boosts.map((b) => b.boost)) : 0;
         const stackedBoost = calculateStackedBoost(nfts);
 
-        console.log("[NFTStore] setOwnedNFTs called:", {
-          count: nfts.length,
-          boosts,
-          bestBoost,
-          stackedBoost,
-        });
-
         set({
           ownedNFTs: nfts,
           totalNFTs: nfts.length,
@@ -297,7 +290,7 @@ export const useNFTStore = create<NFTStore>()(
           state.bestBoost = Math.max(...boosts, 0);
           state.stackedBoost = calculateStackedBoost(state.ownedNFTs);
           state.totalNFTs = state.ownedNFTs.length;
-          console.log(
+          console.debug(
             `[NFTStore] Rehydrated ${state.totalNFTs} NFTs, bestBoost: ${state.bestBoost}%, stackedBoost: ${state.stackedBoost}%`,
           );
         }

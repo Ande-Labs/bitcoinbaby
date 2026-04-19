@@ -80,10 +80,10 @@ const DEFAULTS = {
   PROVER_PROD: "https://v11.charms.dev",
 
   // Testnet4 app IDs (default for development)
-  BABTC_APP_ID: "genesis_babies_nft",
-  GBABY_APP_ID: "genesis_babies_nft",
-  BABTC_APP_VK: "",
-  GBABY_APP_VK: "",
+  BABTC_APP_ID: "87b5ecfbfa392550b0a221e20f28a9453ed212a343551a2a43387d0cd183681b",
+  GBABY_APP_ID: "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659",
+  BABTC_APP_VK: "acf2ec0b7245eb9c3371ef4e67eb1ca3f85d712b1aeca438a6a6d1898392179d",
+  GBABY_APP_VK: "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e",
 } as const;
 
 // =============================================================================

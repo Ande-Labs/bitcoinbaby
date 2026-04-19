@@ -70,13 +70,13 @@ CHARMS_PROVER_URL = "https://v11.charms.dev"
 SCROLLS_API_URL = "https://scrolls.charms.dev"
 # BABTC Token configuration
 # APP_ID = SHA256 of genesis UTXO - update after V2 contract deployment
-BABTC_APP_ID = "87b5ecfb4c8e2d5f3a6e9b1c7d4f2a8e5b3c6d9f1a4e7b2c5d8f3a6e9b1c7d4f"
-BABTC_APP_VK = "ab70796e62562b5245cf746d7ecf4b95b86df582921ae42ec2ceea25612807c6"
+BABTC_APP_ID = "87b5ecfbfa392550b0a221e20f28a9453ed212a343551a2a43387d0cd183681b"
+BABTC_APP_VK = "acf2ec0b7245eb9c3371ef4e67eb1ca3f85d712b1aeca438a6a6d1898392179d"
 BABTC_GENESIS = "b3deba0743aeffd0e455ce442b1693107090341381e3d8bcc5f586667c3e8a81:0"
 # Treasury address - holds BABTC tokens
-TREASURY_ADDRESS = "tb1prrj7vwsxxfk0nvp279h9l83fplq9e2yf4v7727rxnt7d3zvgdccqcjywq8"
+TREASURY_ADDRESS = "tb1px6nqp9js59tynd3pnk80su59maz24grp3yvq28uu92t22g70fqfs0pn448"
 # Foundation address - receives 20% platform fee from claims
-FOUNDATION_ADDRESS = "tb1prrj7vwsxxfk0nvp279h9l83fplq9e2yf4v7727rxnt7d3zvgdccqcjywq8"
+FOUNDATION_ADDRESS = "tb1px6nqp9js59tynd3pnk80su59maz24grp3yvq28uu92t22g70fqfs0pn448"
 # Platform fee percentage for claims (20% = extra output to foundation)
 PLATFORM_FEE_PERCENT = "20"
 # Genesis Babies NFT configuration
@@ -84,9 +84,9 @@ PLATFORM_FEE_PERCENT = "20"
 # Genesis Babies NFT - VK from compiled contract
 # APP_ID will be established by first mint (SHA256 of funding UTXO)
 # Update NFT_APP_ID after first successful mint
-NFT_APP_ID = "0000000000000000000000000000000000000000000000000000000000000000"
+NFT_APP_ID = "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659"
 # VK is SHA256 of the compiled WASM binary (genesis-babies contract)
-NFT_APP_VK = "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61"
+NFT_APP_VK = "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e"
 
 # Production environment
 [env.production]
@@ -122,13 +122,13 @@ CHARMS_PROVER_URL = "https://v11.charms.dev"
 SCROLLS_API_URL = "https://scrolls.charms.dev"
 # BABTC Token configuration
 # APP_ID = SHA256 of genesis UTXO - update after V2 contract deployment
-BABTC_APP_ID = "87b5ecfb4c8e2d5f3a6e9b1c7d4f2a8e5b3c6d9f1a4e7b2c5d8f3a6e9b1c7d4f"
-BABTC_APP_VK = "ab70796e62562b5245cf746d7ecf4b95b86df582921ae42ec2ceea25612807c6"
+BABTC_APP_ID = "87b5ecfbfa392550b0a221e20f28a9453ed212a343551a2a43387d0cd183681b"
+BABTC_APP_VK = "acf2ec0b7245eb9c3371ef4e67eb1ca3f85d712b1aeca438a6a6d1898392179d"
 BABTC_GENESIS = "b3deba0743aeffd0e455ce442b1693107090341381e3d8bcc5f586667c3e8a81:0"
 # Treasury address for testnet4
-TREASURY_ADDRESS = "tb1prrj7vwsxxfk0nvp279h9l83fplq9e2yf4v7727rxnt7d3zvgdccqcjywq8"
+TREASURY_ADDRESS = "tb1px6nqp9js59tynd3pnk80su59maz24grp3yvq28uu92t22g70fqfs0pn448"
 # Foundation address - receives 20% platform fee from claims
-FOUNDATION_ADDRESS = "tb1prrj7vwsxxfk0nvp279h9l83fplq9e2yf4v7727rxnt7d3zvgdccqcjywq8"
+FOUNDATION_ADDRESS = "tb1px6nqp9js59tynd3pnk80su59maz24grp3yvq28uu92t22g70fqfs0pn448"
 # Platform fee percentage for claims (20% = extra output to foundation)
 PLATFORM_FEE_PERCENT = "20"
 # Genesis Babies NFT configuration
@@ -136,9 +136,9 @@ PLATFORM_FEE_PERCENT = "20"
 # Genesis Babies NFT - VK from compiled contract
 # APP_ID will be established by first mint (SHA256 of funding UTXO)
 # Update NFT_APP_ID after first successful mint
-NFT_APP_ID = "0000000000000000000000000000000000000000000000000000000000000000"
+NFT_APP_ID = "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659"
 # VK is SHA256 of the compiled WASM binary (genesis-babies contract)
-NFT_APP_VK = "04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61"
+NFT_APP_VK = "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e"
 
 # Production KV namespace (shared with development - same dedup across all envs)
 [[env.production.kv_namespaces]]
@@ -175,5 +175,5 @@ crons = ["0 */6 * * *"]
 # =============================================================================
 # Token deployed at:
 #   appId: 87b5ecfbfa392550b0a221e20f28a9453ed212a343551a2a43387d0cd183681b
-#   appVk: ab70796e62562b5245cf746d7ecf4b95b86df582921ae42ec2ceea25612807c6
+#   appVk: acf2ec0b7245eb9c3371ef4e67eb1ca3f85d712b1aeca438a6a6d1898392179d
 #   Genesis: b3deba0743aeffd0e455ce442b1693107090341381e3d8bcc5f586667c3e8a81:0

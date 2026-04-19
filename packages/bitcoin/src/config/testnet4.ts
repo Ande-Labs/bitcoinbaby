@@ -137,18 +137,18 @@ export const GENESIS_BABIES_TESTNET4 = {
   appId:
     process.env.NEXT_PUBLIC_GBABY_APP_ID ||
     process.env.GBABY_APP_ID ||
-    // SHA256("genesis-babies-testnet4-v1")
-    "6ce41e63fa9a1029e934fd0113e322c292c9de31a4cb10f03f07e0bfc0c6c2cf",
+    // Placeholder - will be SHA256 of genesis UTXO after deployment
+    "74587afb39bca62d55aeaf4bee91a571de2449495eab3486798d6abf4a939659",
 
   /**
-   * Verification Key - SHA256 hash of "genesis-babies-nft-vk-v1"
-   * Deterministic VK for NFT contract logic
+   * Verification Key - SHA256 of compiled genesis-babies.wasm
+   * Generated with: charms app vk genesis-babies.wasm
+   * Updated: 2026-04-18 (real WASM binary VK)
    */
   appVk:
     process.env.NEXT_PUBLIC_GBABY_APP_VK ||
     process.env.GBABY_APP_VK ||
-    // SHA256("genesis-babies-nft-vk-v1")
-    "2e455d2692d118528f5aefd4a32b37ab32de8fb90a8a385f198f0a1da7a43754",
+    "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e",
 
   /** Collection name */
   name: "Genesis Babies",
@@ -164,7 +164,7 @@ export const GENESIS_BABIES_TESTNET4 = {
 
   /** Treasury address for NFT sales (testnet4) */
   treasuryAddress:
-    "tb1p7kk2fuf8kv5vjftczlezfded94v9ay9s0h7ggd87k5d5ws744lesw7smmu",
+    "tb1px6nqp9js59tynd3pnk80su59maz24grp3yvq28uu92t22g70fqfs0pn448",
 } as const;
 
 /**

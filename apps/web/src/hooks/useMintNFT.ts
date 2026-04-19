@@ -217,7 +217,19 @@ export function useMintNFT(): UseMintNFTReturn {
     setCurrentStep("reserving");
 
     // Fetch UTXOs from mempool
-    const utxos = await mempoolClient.getUTXOs(wallet.address);
+    let utxos;
+    try {
+      utxos = await mempoolClient.getUTXOs(wallet.address);
+    } catch (utxoError) {
+      const msg =
+        utxoError instanceof Error
+          ? utxoError.message
+          : "Failed to fetch UTXOs";
+      setError(`Could not fetch wallet UTXOs: ${msg}`);
+      setCurrentStep("error");
+      setIsLoading(false);
+      return { success: false, error: msg };
+    }
 
     // Check UTXOs
     if (!utxos || utxos.length === 0) {
@@ -349,6 +361,14 @@ export function useMintNFT(): UseMintNFTReturn {
 
       const { commitTxHex, spellTxHex } = proveResult.data;
 
+      // Validate prover response structure
+      if (!spellTxHex || typeof spellTxHex !== "string" || spellTxHex.length < 20) {
+        throw new Error("Invalid prover response: missing or malformed spell transaction");
+      }
+      if (commitTxHex && (typeof commitTxHex !== "string" || commitTxHex.length < 20)) {
+        throw new Error("Invalid prover response: malformed commit transaction");
+      }
+
       console.log("[MintNFT] Prover returned transactions:", {
         commitTxid: proveResult.data.commitTxid,
         spellTxid: proveResult.data.spellTxid,
@@ -357,10 +377,6 @@ export function useMintNFT(): UseMintNFTReturn {
         spellTxPrefix: spellTxHex?.slice(0, 20),
         spellTxLength: spellTxHex?.length,
       });
-
-      if (!spellTxHex) {
-        throw new Error("Prover did not return spell transaction");
-      }
 
       // Detect if prover returned PSBT or raw transaction
       const commitIsPsbt = commitTxHex ? isPsbt(commitTxHex) : false;
@@ -547,15 +563,30 @@ export function useMintNFT(): UseMintNFTReturn {
         evolutionCount: nftState.evolutionCount,
       };
 
-      // Non-blocking confirmation
-      apiClient
-        .confirmNFTMint(
-          reservedTokenId,
-          broadcastSpellTxid,
-          wallet.address,
-          nftData,
-        )
-        .catch((err) => console.warn("[MintNFT] Failed to confirm mint:", err));
+      // Confirm mint with retry (non-blocking but resilient)
+      const confirmWithRetry = async (retries = 2): Promise<void> => {
+        for (let i = 0; i <= retries; i++) {
+          try {
+            await apiClient.confirmNFTMint(
+              reservedTokenId!,
+              broadcastSpellTxid,
+              wallet.address!,
+              nftData,
+            );
+            return;
+          } catch (err) {
+            if (i === retries) {
+              console.warn(
+                "[MintNFT] Failed to confirm mint after retries:",
+                err,
+              );
+            } else {
+              await new Promise((r) => setTimeout(r, 2000));
+            }
+          }
+        }
+      };
+      confirmWithRetry();
 
       // Update attempt status to confirmed
       if (attemptId) {

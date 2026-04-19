@@ -43,8 +43,8 @@ Complete NFT minting system for Bitcoin using Charms protocol.
 ```typescript
 // packages/bitcoin/src/config/testnet4.ts
 export const GENESIS_BABIES_TESTNET4 = {
-  appId: "c8d4e7f2a1b5c9d3e7f1a5b9c3d7e1f5a9b3c7d1e5f9a3b7c1d5e9f3a7b1c5d9",
-  appVk: "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+  appId: "0000000000000000000000000000000000000000000000000000000000000000", // Placeholder - update after deployment
+  appVk: "d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e",
   name: "Genesis Babies",
   symbol: "GBABY",
   maxSupply: 10_000,
@@ -227,11 +227,11 @@ Outputs:
   [3] OP_RETURN: Charms spell data (0 sats)
 ```
 
-## Spell Structure (Charms v10)
+## Spell Structure (Charms V11)
 
 ```json
 {
-  "version": 10,
+  "version": 11,
   "app": "n/{appId}/{appVk}",
   "inputs": [],
   "outputs": [

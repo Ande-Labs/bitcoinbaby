@@ -32,6 +32,7 @@ import {
   validateBody,
   validateParams,
   bitcoinAddressSchema,
+  rateLimit,
 } from "../lib/middleware";
 import { nftLogger } from "../lib/logger";
 import { getNFTMintingServiceSimple } from "../services/nft-minting-simple";
@@ -77,6 +78,26 @@ function createSeededRandom(txid: string): () => number {
 }
 
 export const nftRouter = new Hono<{ Bindings: Env }>();
+
+// Rate limiting for NFT mint endpoints (3 mints per minute per address)
+const nftMintRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: 3,
+  prefix: "rl:nft:",
+  skipInDev: true,
+  keyGenerator: (c) => {
+    const body = c.req.header("X-Wallet-Address");
+    const ip = c.req.header("CF-Connecting-IP") || "anon";
+    return body || ip;
+  },
+});
+
+// Rate limiting for NFT read endpoints (100 req/min)
+const nftReadRateLimit = rateLimit({
+  windowMs: 60_000,
+  max: 100,
+  prefix: "rl:nft-read:",
+});
 
 // Create marketplace logger
 const marketplaceLogger = nftLogger.child({ component: "marketplace" });
@@ -373,7 +394,7 @@ nftRouter.get("/prover-health", async (c) => {
  * - nft:reserved:{id} - Temporary reservation (expires in 10 min)
  * - nft:minted:{id} - Confirmed NFT data
  */
-nftRouter.post("/reserve", validateBody(reserveNftSchema), async (c) => {
+nftRouter.post("/reserve", nftMintRateLimit, validateBody(reserveNftSchema), async (c) => {
   const { address } = c.get("validatedBody");
 
   try {
@@ -618,7 +639,7 @@ nftRouter.post(
  * 7. Client broadcasts commitTx first, then spellTx
  * 8. Client confirms via POST /api/nft/confirm/:tokenId
  */
-nftRouter.post("/prove", validateBody(proveNftSchema), async (c) => {
+nftRouter.post("/prove", nftMintRateLimit, validateBody(proveNftSchema), async (c) => {
   const { tokenId, address, nftState, fundingUtxo } = c.get("validatedBody");
 
   try {
@@ -881,7 +902,7 @@ nftRouter.get(
 /**
  * POST /api/nft/claim - Claim an NFT by providing txid
  */
-nftRouter.post("/claim", validateBody(claimNftSchema), async (c) => {
+nftRouter.post("/claim", nftMintRateLimit, validateBody(claimNftSchema), async (c) => {
   const { txid, address } = c.get("validatedBody");
 
   try {
@@ -1073,7 +1094,7 @@ const explorerQuerySchema = z.object({
  *
  * Returns NFTs with owner info, listing status, and blockchain links
  */
-nftRouter.get("/all", async (c) => {
+nftRouter.get("/all", nftReadRateLimit, async (c) => {
   try {
     // Parse query params
     const queryResult = explorerQuerySchema.safeParse(c.req.query());
@@ -1828,7 +1849,7 @@ nftRouter.post(
 /**
  * POST /api/nft/evolve - Evolve an NFT to the next level
  */
-nftRouter.post("/evolve", validateBody(evolveNftSchema), async (c) => {
+nftRouter.post("/evolve", nftMintRateLimit, validateBody(evolveNftSchema), async (c) => {
   const { tokenId, address } = c.get("validatedBody");
 
   try {
