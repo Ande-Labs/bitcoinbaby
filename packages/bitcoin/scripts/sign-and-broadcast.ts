@@ -195,7 +195,7 @@ async function main() {
     console.log(`\nNFT DEPLOYMENT INFO:`);
     console.log(`App ID: ${appId}`);
     console.log(
-      `App VK: d5178236bca7ec19e2d1f961ddf698eefcdd69adb504a081afb34bded7b9094e`,
+      `App VK: 04aab369e6cd3210fde734b175e09c599229548eda5c5b283c18630782583a61`,
     );
     console.log(`Genesis UTXO: ${genesisUtxoId}`);
   } else {

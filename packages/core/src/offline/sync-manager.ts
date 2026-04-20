@@ -360,13 +360,7 @@ class SyncManager {
   async checkHealth(): Promise<boolean> {
     try {
       const client = getApiClient();
-      // Use the same API URL as the client for health check
-      const baseUrl =
-        typeof window !== "undefined" &&
-        window.location.hostname !== "localhost"
-          ? "https://bitcoinbaby-api.andeanlabs-58f.workers.dev"
-          : "http://localhost:8787";
-      const response = await fetch(`${baseUrl}/health`, { method: "GET" });
+      const response = await fetch(`${client.getBaseUrl()}/health`, { method: "GET" });
 
       const wasHealthy = this.apiHealthy;
       this.apiHealthy = response.ok;
@@ -794,10 +788,8 @@ class SyncManager {
     tokensEarned: string,
   ): void {
     // Use the same API URL as the main API client
-    const apiUrl =
-      typeof window !== "undefined" && window.location.hostname !== "localhost"
-        ? "https://bitcoinbaby-api.andeanlabs-58f.workers.dev"
-        : "http://localhost:8787";
+    const client = getApiClient();
+    const apiUrl = client.getBaseUrl();
 
     // Fire and forget - wrap in try-catch and don't await
     Promise.all([

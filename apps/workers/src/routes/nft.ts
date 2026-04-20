@@ -633,7 +633,7 @@ nftRouter.post(
  * 1. Client reserves tokenId via POST /api/nft/reserve
  * 2. Client generates traits (DNA, bloodline, rarity) locally
  * 3. Client calls this endpoint with NFT state + funding UTXO
- * 4. Server builds V10 spell (JSON) and submits to Charms prover
+ * 4. Server builds V11 spell (CBOR) and submits to Charms prover
  * 5. Server returns commitTx + spellTx for signing
  * 6. Client signs both transactions with wallet
  * 7. Client broadcasts commitTx first, then spellTx

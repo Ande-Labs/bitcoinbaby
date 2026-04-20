@@ -145,6 +145,13 @@ export class BitcoinBabyClient {
     return this.environment;
   }
 
+  /**
+   * Get base URL (for health checks and direct fetch calls)
+   */
+  getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
   // ===========================================================================
   // BALANCE API
   // ===========================================================================
