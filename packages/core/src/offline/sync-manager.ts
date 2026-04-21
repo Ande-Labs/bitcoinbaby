@@ -541,6 +541,13 @@ class SyncManager {
     client: ReturnType<typeof getApiClient>,
   ): Promise<{ success: boolean; reward: string }> {
     try {
+      // Skip shares with missing blockData (server requires min 1 char)
+      if (!share.blockData || share.blockData.trim() === "") {
+        console.warn("[SyncManager] Skipping share with empty blockData:", share.hash.slice(0, 16));
+        await markPermanentlyFailed(share.id!, "Missing blockData");
+        return { success: false, reward: "0" };
+      }
+
       // Mark as syncing
       await markSyncing(share.id!);
 

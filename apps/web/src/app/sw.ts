@@ -36,8 +36,21 @@ const customRuntimeCaching = [
   ...defaultCache,
 ];
 
+// Filter out entries that frequently 404 in dev (WASM, fonts, build manifests)
+const filteredPrecache = (self.__SW_MANIFEST || []).filter((entry) => {
+  if (typeof entry === "string") {
+    return !entry.match(/\.(wasm|woff2?)$/) &&
+      !entry.includes("_ssgManifest") &&
+      !entry.includes("_buildManifest");
+  }
+  const url = (entry as PrecacheEntry).url || "";
+  return !url.match(/\.(wasm|woff2?)$/) &&
+    !url.includes("_ssgManifest") &&
+    !url.includes("_buildManifest");
+});
+
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: filteredPrecache,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
