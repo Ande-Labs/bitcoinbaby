@@ -29,7 +29,7 @@
     "@bitcoinbaby/config": "workspace:*",
     "@types/react": "^19.0.0",
     "@webgpu/types": "^0.1.69",
-    "react": "^19.0.0",
+    "react": "^19.2.7",
     "typescript": "^5.0.0"
   }
 }
