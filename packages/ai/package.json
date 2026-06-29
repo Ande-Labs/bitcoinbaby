@@ -15,7 +15,7 @@
     "@huggingface/transformers": "^3.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
+    "typescript": "^6.0.3",
     "@bitcoinbaby/config": "workspace:*"
   }
 }

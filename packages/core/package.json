@@ -30,6 +30,6 @@
     "@types/react": "^19.0.0",
     "@webgpu/types": "^0.1.69",
     "react": "^19.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^6.0.3"
   }
 }
